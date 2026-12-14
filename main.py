@@ -158,6 +158,12 @@ def sparse_cover(adj, mask):
                 if d == 0:
                     mask &= ~(1 << v)
                     changed = True
+                elif d == mask.bit_count() - 1:
+                    # Universal vertex: some optimum contains it (the
+                    # alternative, all other vertices, costs no less).
+                    add += 1
+                    mask &= ~(1 << v)
+                    changed = True
                 elif d == 1:
                     u = nb.bit_length() - 1
                     add += 1
@@ -296,7 +302,8 @@ def main():
         for name in files:
             with open(os.path.join(in_dir, name), "rb") as fh:
                 result = solve_batch(fh.read())
-            with open(os.path.join("/output", name[:-3] + ".out"), "w") as fh:
+            with open(os.path.join("/output", name[:-3] + ".out"), "w",
+                      encoding="ascii", newline="\n") as fh:
                 fh.write(result)
     else:
         sys.stdout.write(solve_batch(sys.stdin.buffer.read()))
